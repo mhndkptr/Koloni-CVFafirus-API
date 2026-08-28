@@ -59,3 +59,6 @@ npm run lint
 npm run test
 npm run test:e2e
 ```
+
+Build production menggunakan TypeScript compiler secara langsung, sehingga tidak bergantung pada
+Nest CLI yang umumnya tidak diinstal ketika deployment hanya memasang production dependencies.
