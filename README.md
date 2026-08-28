@@ -19,6 +19,9 @@ Beberapa origin CORS dapat ditulis dalam satu nilai dan dipisahkan dengan koma:
 CORS_ORIGINS=http://localhost:5173,https://www.domain-anda.com,https://admin.domain-anda.com
 ```
 
+Format JSON array juga didukung. Origin harus mencakup protokol dan domain frontend persis seperti
+yang terlihat pada address bar browser; path setelah domain akan dinormalisasi secara otomatis.
+
 ## Chatbot API
 
 `POST /api/v1/chatbot`

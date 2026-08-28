@@ -1,6 +1,7 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { appConfig } from './config';
+import { appConfig, normalizeOrigin } from './config';
 
 try {
   process.loadEnvFile();
@@ -10,6 +11,7 @@ try {
 }
 
 async function bootstrap() {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
   const allowedOrigins = appConfig.corsOrigins;
 
@@ -18,12 +20,21 @@ async function bootstrap() {
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.length === 0) return callback(null, true);
 
-      const normalizedOrigin = origin.trim().replace(/\/$/, '');
-      return allowedOrigins.includes(normalizedOrigin)
-        ? callback(null, true)
-        : callback(new Error(`Origin ${origin} is not allowed by CORS`), false);
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (normalizedOrigin && allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      logger.warn(
+        `CORS rejected origin: ${origin}. Allowed origins: ${allowedOrigins.join(', ') || '(all)'}`,
+      );
+      return normalizedOrigin
+        ? callback(new Error(`Origin ${origin} is not allowed by CORS`), false)
+        : callback(new Error('Invalid request origin'), false);
     },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    allowedHeaders: 'Content-Type,Authorization,Accept,Origin,X-Requested-With',
+    optionsSuccessStatus: 204,
   });
   app.enableShutdownHooks();
 
